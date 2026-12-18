@@ -758,3 +758,23 @@ func TestLoadDirectoryLocalDependencies(t *testing.T) {
 		})
 	}
 }
+
+func Test_getDigestFromOCIURL(t *testing.T) {
+	tests := []struct {
+		uri, expected string
+	}{
+		{uri: "registry.example.com/image/name", expected: ""},
+		{uri: "registry.example.com/image/name:tag", expected: ""},
+		{uri: "registry.example.com/image/name@sha256:deadbeef", expected: "deadbeef"},
+		{uri: "registry.example.com/image/name:tag@sha256:deadbeef", expected: "deadbeef"},
+		{uri: "oci://registry.example.com/name", expected: ""},
+		{uri: "oci://registry.example.com/name:tag", expected: ""},
+		{uri: "oci://registry.example.com/name:tag@sha256:deadbeef", expected: "deadbeef"},
+		{uri: "oci://registry.example.com/name@sha256:deadbeef", expected: "deadbeef"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.uri, func(t *testing.T) {
+			assert.Equalf(t, tt.expected, getDigestFromOCIURL(tt.uri), "getDigestFromOCIURL(%v)", tt.uri)
+		})
+	}
+}
